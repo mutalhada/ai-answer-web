@@ -1,0 +1,26 @@
+---
+// type만 가져옴
+import type { Product } from "../data/products";
+// Props는 입력 이름 product와 그 타입 Product를 약속한다.
+interface Props {
+    product: Product;
+}
+// 구조 분해로 Astro.props.product를 꺼낸다.
+const { product } = Astro.props;
+---
+
+<article>
+    <!-- 독립적으로 읽을 수 있는 상품 한 건을 연다. -->
+    <h2>
+        <a href={"/products/" + product.id}>{product.name}</a>
+    </h2>
+    <p>{product.grams.toLocaleString("ko-KR")}g · 미검증</p>
+</article>
+
+<style>
+    article {
+        padding: 1rem;
+        border: 1px solid #ccd9d4;
+        border-radius: 12px;
+    }
+</style>

@@ -1,0 +1,21 @@
+---
+import { products } from "@/data/products";
+const first = products[0];
+---
+
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Document</title>
+    </head>
+    <body>
+        <p>총 {products.length}개</p>
+        {first && (
+            <p>
+                {first.name} · {first.grams}g
+            </p>
+        )}
+    </body>
+</html>

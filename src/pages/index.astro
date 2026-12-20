@@ -1,0 +1,288 @@
+---
+const siteName = "펫.닷컴";
+const description = "강아지와 고양이를 위한 상품 정보 플랫폼";
+
+const speciesLabels = {
+    dog: "강아지",
+    cat: "고양이"
+};
+
+const categoryLabels = {
+    food: "사료",
+    treat: "간식",
+    supplement: "영양제",
+    supply: "용품"
+};
+
+const verificationLabels = {
+    unverified: "미검증",
+    pending: "검증 대기",
+    verified: "검증 완료",
+    rejected: "검증 반려"
+};
+
+const product = {
+    id: 1,
+    name: "테스트용 강아지 사료",
+    brand: "샘플 브랜드",
+    species: "dog",
+    category: "food",
+    weight: 1000,
+    unit: "g",
+    verificationStatus: "unverified"
+};
+
+const products = [
+    {
+        id: 1,
+        name: "데일리 강아지 사료",
+        brand: "샘플 브랜드 A",
+        species: "dog",
+        category: "food",
+        weight: {
+            value: 1000,
+            unit: "g"
+        },
+        originCountry: "이탈리아",
+        verificationStatus: "unverified"
+    },
+
+    {
+        id: 2,
+        name: "인도어 고양이 사료",
+        brand: "샘플 브랜드 B",
+        species: "cat",
+        category: "food",
+        weight: {
+            value: 500,
+            unit: "g"
+        },
+        originCountry: "미국",
+        verificationStatus: "unverified"
+    },
+    {
+        id: 3,
+        name: "강아지 오리 간식",
+        brand: "샘플 브랜드 C",
+        species: "dog",
+        category: "treat",
+        weight: {
+            value: 100,
+            unit: "g"
+        },
+        originCountry: "대한민국",
+        verificationStatus: "unverified"
+    },
+    {
+        id: 4,
+        name: "	고양이 연어 간식",
+        brand: "샘플 브랜드 D",
+        species: "cat",
+        category: "treat",
+        weight: {
+            value: 80,
+            unit: "g"
+        },
+        originCountry: "대한민국",
+        verificationStatus: "unverified"
+    }
+] as const; // TypeScript의 const assertion을 사용하여 products 배열을 상수로 정의합니다.
+---
+
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content={description} />
+        <meta name="generator" content={Astro.generator} />
+
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" />
+
+        <title>{siteName}</title>
+    </head>
+
+    <body>
+        <header>
+            <h1>{siteName}</h1>
+        </header>
+        <main>
+            <h2>반려동물 상품 목록</h2>
+
+            <p>전체 상품 수 : {products.length}개</p>
+
+            <p>학습을 위한 가상 상품 데이터입니다.</p>
+
+            <section class="product-grid" aria-label="상품 목록">
+                {products.map((product) => (
+                    <article class="product-card">
+                        <p class="brand">{product.brand}</p>
+
+                        <h3>{product.name}</h3>
+
+                        <p>대상 : {speciesLabels[product.species]}</p>
+
+                        <p>종류 : {categoryLabels[product.category]}</p>
+
+                        <p>
+                            중량 :{product.weight.value.toLocaleString("ko-KR")}
+                            {product.weight.unit}
+                        </p>
+                        <p>원산지 : {product.originCountry}</p>
+
+                        <span class="verification">
+                            {verificationLabels[product.verificationStatus]}
+                        </span>
+                    </article>
+                ))}
+            </section>
+        </main>
+
+        <footer>
+            <p>© AiAnswer</p>
+        </footer>
+    </body>
+</html>
+
+<script>
+    // 여기에 필요한 JavaScript 코드를 추가할 수 있습니다.
+</script>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f8fafc;
+        color: #1e293b;
+    }
+
+    header {
+        background-color: #ffffff;
+        padding: 24px 40px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* ====================================== */
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            3,
+            1fr
+        ); /* 동일한 비율을 가진 열 3개를 만듭니다. */
+        gap: 24px;
+        margin-top: 32px;
+    }
+
+    .product-card {
+        padding: 24px;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+
+    .product-card h3 {
+        margin: 12px 0 20px;
+        font-size: 20px;
+        color: #1e293b;
+    }
+
+    .product-card p {
+        margin: 8px 0;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .product-card .brand {
+        color: #047857;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .verification {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 5px 12px;
+        background-color: #fef3c7;
+        color: #92400e;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* ====================================== */
+
+    h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #047857;
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 60px auto;
+        padding: 40px;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+
+    h2 {
+        margin: 0 0 16px;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.7;
+        color: #64748b;
+    }
+
+    footer {
+        padding: 30px;
+        text-align: center;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    footer p {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    @media (max-width: 900px) {
+        .product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        /* 화면 너비가 768px 이하일 때 내부의 CSS가 적용됩니다. */
+        header {
+            padding: 20px;
+        }
+
+        main {
+            margin: 24px 16px;
+            padding: 24px;
+        }
+
+        h2 {
+            font-size: 24px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .product-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

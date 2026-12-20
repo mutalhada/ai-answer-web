@@ -1,0 +1,136 @@
+---
+const siteName = "펫.닷컴";
+const description = "강아지와 고양이를 위한 상품 정보 플랫폼";
+
+const products = [
+    {
+        id: 1,
+        name: "데일리 강아지 사료",
+        brand: "샘플 브랜드 A",
+        species: "dog",
+        category: "food",
+        weight: { value: 1000, unit: "g" },
+        verificationStatus: "unverified"
+    },
+    {
+        id: 2,
+        name: "인도어 고양이 사료",
+        brand: "샘플 브랜드 B",
+        species: "cat",
+        category: "food",
+        weight: { value: 500, unit: "g" },
+        verificationStatus: "unverified"
+    },
+    {
+        id: 3,
+        name: "강아지 오리 간식",
+        brand: "샘플 브랜드 C",
+        species: "dog",
+        category: "treat",
+        weight: { value: 100, unit: "g" },
+        verificationStatus: "unverified"
+    }
+] as const;
+
+const speciesLabels = { dog: "강아지", cat: "고양이" };
+const categoryLabels = {
+    food: "사료",
+    treat: "간식",
+    supplement: "영양제",
+    supply: "용품"
+};
+const verificationLabels = {
+    unverified: "미검증",
+    pending: "검증 대기",
+    verified: "검증 완료",
+    rejected: "검증 반려"
+};
+---
+
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={description} />
+        <title>{siteName}</title>
+    </head>
+    <body>
+        <header>
+            <h1>{siteName}</h1>
+        </header>
+        <main>
+            <h2>반려동물 상품 목록</h2>
+            <p>학습용 가상 상품 · 총 {products.length}개</p>
+            <section class="grid" aria-label="상품 목록">
+                {products.map((product) => (
+                    <article>
+                        <strong>{product.brand}</strong>
+                        <h3>{product.name}</h3>
+                        <p>대상 · {speciesLabels[product.species]}</p>
+                        <p>종류 · {categoryLabels[product.category]}</p>
+                        <p>
+                            중량 ·{" "}
+                            {product.weight.value.toLocaleString("ko-KR")}
+                            {product.weight.unit}
+                        </p>
+                        <span>
+                            {verificationLabels[product.verificationStatus]}
+                        </span>
+                    </article>
+                ))}
+            </section>
+        </main>
+        <footer>© AiAnswer</footer>
+    </body>
+</html>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+    body {
+        margin: auto;
+        width: min(1100px, 92%);
+        background: #f8fafc;
+        font:
+            16px/1.6 system-ui,
+            sans-serif;
+        color: #1e293b;
+    }
+    h1,
+    strong {
+        color: #047857;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+    article {
+        background: white;
+        padding: 24px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+    span {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 5px 12px;
+        border-radius: 20px;
+    }
+    footer {
+        text-align: center;
+        padding: 30px;
+    }
+    @media (max-width: 900px) {
+        .grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 600px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
