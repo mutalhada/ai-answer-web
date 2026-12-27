@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro";
 import ProductOffer from "../../components/ProductOffer.astro";
 import { getPublicProduct } from "../../lib/public-products";
 
-const settings: { PRODUCT_API_ORIGIN?: string; PRODUCT_PURCHASE_URL?: string } = env;
+const settings: { PRODUCT_API_ORIGIN?: string } = env;
 const id = Astro.params.productId;
 const result = id ? await getPublicProduct(id, settings.PRODUCT_API_ORIGIN) : { kind: "not-found" } as const;
 Astro.response.headers.set("Cache-Control", "no-store");
@@ -21,7 +21,7 @@ const title = result.kind === "found"
         <>
             <p>{result.detail.product.species === "cat" ? "고양이용" : "강아지용"} 건식사료</p>
             <p><a href={`/compare?left=${encodeURIComponent(result.detail.product.id)}`}>다른 상품과 비교하기</a></p>
-            {result.detail.offers.map((offer) => <ProductOffer offer={offer} purchaseEndpoint={settings.PRODUCT_PURCHASE_URL} />)}
+            {result.detail.offers.map((offer) => <ProductOffer offer={offer} />)}
         </>
     ) : (
         <p>{result.kind === "not-found" ? "현재 공개된 상품 정보를 확인할 수 없어요." : "잠시 뒤 다시 확인해 주세요."}</p>

@@ -1,0 +1,44 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+
+const settings: { PRODUCT_API_ORIGIN?: string } = env;
+const offerId = Astro.params.offerId;
+const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
+let status = 404;
+
+if (offerId && offerId !== "." && offerId !== "..") {
+    status = 503;
+    try {
+        const url = new URL("/api/v1/offers/" + encodeURIComponent(offerId) + "/purchase",
+            settings.PRODUCT_API_ORIGIN ?? "https://api.펫.닷컴");
+        const upstream = await fetch(url, {
+            redirect: "manual",
+            cache: "no-store",
+            signal: AbortSignal.timeout(5_000),
+        });
+        if (upstream.status === 404) status = 404;
+        if (upstream.status === 302) {
+            const location = upstream.headers.get("Location");
+            if (location && /^https:\/\/[^/?#]/i.test(location) && !/[^\x21-\x7e]|\\/.test(location)) {
+                const destination = new URL(location);
+                if (!destination.username && !destination.password) {
+                    return new Response(null, { status: 302, headers: { ...headers, Location: location } });
+                }
+            }
+        }
+    } catch {
+        // Keep the purchase unavailable when the API or destination cannot be validated.
+    }
+}
+
+Astro.response.status = status;
+for (const [name, value] of Object.entries(headers)) Astro.response.headers.set(name, value);
+const title = status === 404
+    ? "현재 이 옵션의 구매 링크를 이용할 수 없어요."
+    : "현재 구매 링크 상태를 확인할 수 없어요.";
+---
+
+<Base title={title} example={false}>
+    <h1>{title}</h1>
+</Base>

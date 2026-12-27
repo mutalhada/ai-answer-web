@@ -58,15 +58,8 @@ export async function getPublicProduct(
     }
 }
 
-export function purchaseDestination(offer: PublicOffer, endpoint?: string) {
-    if (!endpoint || offer.purchase?.status !== "available" || !offer.bagWeight || !offer.bagCount) return;
-    try {
-        const url = new URL(endpoint);
-        const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-        if (!(url.protocol === "https:" || localHttp) || url.username || url.password) return;
-        url.searchParams.set("offerId", offer.id);
-        return url.href;
-    } catch {
-        return;
-    }
+export function purchasePath(offer: PublicOffer) {
+    if (offer.purchase?.status !== "available" || !offer.bagWeight || !offer.bagCount) return;
+    if (offer.id === "." || offer.id === "..") return;
+    return "/purchase/" + encodeURIComponent(offer.id);
 }

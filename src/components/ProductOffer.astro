@@ -1,12 +1,11 @@
 ---
-import { purchaseDestination, type PublicOffer } from "../lib/public-products";
+import { purchasePath, type PublicOffer } from "../lib/public-products";
 import ProductEvidence from "./ProductEvidence.astro";
 
 interface Props {
     offer: PublicOffer;
-    purchaseEndpoint?: string;
 }
-const { offer, purchaseEndpoint } = Astro.props;
+const { offer } = Astro.props;
 const weight = offer.bagWeight && `${offer.bagWeight.value}${offer.bagWeight.unit}`;
 const count = offer.bagCount && `${offer.bagCount}봉`;
 const title = weight && count ? `${weight} × ${count}` : weight ?? "판매 옵션";
@@ -14,7 +13,7 @@ const fields = [
     { label: "한 봉지 무게", value: weight, evidence: weight ? offer.evidence.bagWeight : undefined },
     { label: "판매 수량", value: count, evidence: count ? offer.evidence.bagCount : undefined },
 ];
-const purchaseUrl = purchaseDestination(offer, purchaseEndpoint);
+const purchaseUrl = purchasePath(offer);
 const suspensionMessages: Record<string, string> = {
     option_mismatch: "판매처에서 선택된 옵션이 달라 현재 이 구성의 구매 링크를 제공하지 않아요.",
     option_unverified: "판매처에서 선택된 봉지 수를 확인 중이에요.",
