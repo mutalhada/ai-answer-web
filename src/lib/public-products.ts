@@ -29,6 +29,7 @@ const detailSchema = z.object({
 });
 
 export type PublicOffer = z.infer<typeof offerSchema>;
+export type PublicEvidence = z.infer<typeof evidence>;
 type PublicProductResult =
     | { kind: "found"; detail: z.infer<typeof detailSchema> }
     | { kind: "not-found" }

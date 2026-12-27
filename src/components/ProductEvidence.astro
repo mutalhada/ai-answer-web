@@ -1,0 +1,21 @@
+---
+import type { PublicEvidence } from "../lib/public-products";
+
+interface Props {
+    evidence: PublicEvidence;
+}
+const { evidence } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "UTC" });
+---
+
+<small>
+    {evidence.url ? <a href={evidence.url}>{evidence.sourceLabel}</a> : <span>{evidence.sourceLabel}</span>}
+    {" · "}
+    <time datetime={evidence.checkedOn}>{dateFormat.format(new Date(evidence.checkedOn))}</time>
+    {" 확인"}
+</small>
+
+<style>
+    small { display: block; color: #415653; }
+    a { color: #14594d; }
+</style>

@@ -20,6 +20,7 @@ const title = result.kind === "found"
     {result.kind === "found" ? (
         <>
             <p>{result.detail.product.species === "cat" ? "고양이용" : "강아지용"} 건식사료</p>
+            <p><a href={`/compare?left=${encodeURIComponent(result.detail.product.id)}`}>다른 상품과 비교하기</a></p>
             {result.detail.offers.map((offer) => <ProductOffer offer={offer} purchaseEndpoint={settings.PRODUCT_PURCHASE_URL} />)}
         </>
     ) : (

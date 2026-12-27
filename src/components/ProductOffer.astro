@@ -1,5 +1,6 @@
 ---
 import { purchaseDestination, type PublicOffer } from "../lib/public-products";
+import ProductEvidence from "./ProductEvidence.astro";
 
 interface Props {
     offer: PublicOffer;
@@ -9,7 +10,6 @@ const { offer, purchaseEndpoint } = Astro.props;
 const weight = offer.bagWeight && `${offer.bagWeight.value}${offer.bagWeight.unit}`;
 const count = offer.bagCount && `${offer.bagCount}봉`;
 const title = weight && count ? `${weight} × ${count}` : weight ?? "판매 옵션";
-const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "UTC" });
 const fields = [
     { label: "한 봉지 무게", value: weight, evidence: weight ? offer.evidence.bagWeight : undefined },
     { label: "판매 수량", value: count, evidence: count ? offer.evidence.bagCount : undefined },
@@ -34,16 +34,7 @@ const purchaseNotice = !offer.purchase
                 <dt>{field.label}</dt>
                 <dd>
                     <strong>{field.value ?? "미확인"}</strong>
-                    {field.evidence && (
-                        <small>
-                            {field.evidence.url
-                                ? <a href={field.evidence.url}>{field.evidence.sourceLabel}</a>
-                                : <span>{field.evidence.sourceLabel}</span>}
-                            {" · "}
-                            <time datetime={field.evidence.checkedOn}>{dateFormat.format(new Date(field.evidence.checkedOn))}</time>
-                            {" 확인"}
-                        </small>
-                    )}
+                    {field.evidence && <ProductEvidence evidence={field.evidence} />}
                 </dd>
             </div>
         ))}
@@ -80,7 +71,6 @@ const purchaseNotice = !offer.purchase
     .spec { border-top: 1px solid #e4e9e7; padding-block: .65rem; }
     dd { margin: 0; }
     small { display: block; }
-    small a { color: #14594d; }
     .purchase-button {
         display: inline-block;
         margin-top: .6rem;

@@ -1,0 +1,156 @@
+---
+import { env } from "cloudflare:workers";
+import ProductEvidence from "../components/ProductEvidence.astro";
+import Base from "../layouts/Base.astro";
+import { compareProducts } from "../lib/product-comparison";
+import { getPublicProduct, type PublicOffer } from "../lib/public-products";
+
+const settings: { PRODUCT_API_ORIGIN?: string } = env;
+const inputs = [
+    { key: "left", label: "첫 번째 상품" },
+    { key: "right", label: "두 번째 상품" },
+].map(({ key, label }) => ({
+    key,
+    label,
+    id: Astro.url.searchParams.get(key)?.trim() ?? "",
+    offerId: Astro.url.searchParams.get(`${key}Offer`),
+}));
+const requested = new Map<string, ReturnType<typeof getPublicProduct>>();
+for (const { id } of inputs) {
+    if (id && !requested.has(id)) requested.set(id, getPublicProduct(id, settings.PRODUCT_API_ORIGIN));
+}
+const sides = await Promise.all(inputs.map(async (input) => {
+    const result = await requested.get(input.id);
+    const detail = result?.kind === "found" ? result.detail : undefined;
+    const offer = input.offerId
+        ? detail?.offers.find((option) => option.id === input.offerId)
+        : detail?.offers.length === 1 ? detail.offers[0] : undefined;
+    return { ...input, result, detail, offer };
+}));
+const [left, right] = sides;
+const rows = left.detail && left.offer && right.detail && right.offer
+    ? compareProducts({ name: left.detail.product.name, offer: left.offer }, { name: right.detail.product.name, offer: right.offer })
+    : undefined;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+if (sides.some((side) => side.result?.kind === "unavailable")) Astro.response.status = 503;
+else if (sides.some((side) => side.result?.kind === "not-found")) Astro.response.status = 404;
+
+function optionLabel(offer: PublicOffer) {
+    const parts = [offer.bagWeight && `${offer.bagWeight.value}kg`, offer.bagCount && `${offer.bagCount}봉`].filter(Boolean);
+    return `${offer.sellerName} · ${parts.join(" × ") || "판매 구성 미확인"}`;
+}
+---
+
+<Base title="상품 비교" example={false}>
+    <h1>상품 비교</h1>
+    <form action="/compare" method="get">
+        <p>상품 상세 주소 끝에 있는 상품 ID를 입력해 주세요.</p>
+        <div class="fields">
+            {sides.map((side) => (
+                <fieldset>
+                    <legend>{side.label}</legend>
+                    <label for={side.key}>상품 ID</label>
+                    <input id={side.key} name={side.key} value={side.id} required />
+                    {side.detail && side.detail.offers.length > 0 && (
+                        <>
+                            <label for={`${side.key}Offer`}>판매 옵션</label>
+                            <select name={`${side.key}Offer`} id={`${side.key}Offer`}>
+                                <option value="">판매 옵션을 선택해 주세요</option>
+                                {side.detail.offers.map((offer) => (
+                                    <option value={offer.id} selected={offer.id === side.offer?.id}>{optionLabel(offer)}</option>
+                                ))}
+                            </select>
+                        </>
+                    )}
+                    {side.result?.kind === "not-found" && <p>현재 공개된 상품 정보를 확인할 수 없어요.</p>}
+                    {side.result?.kind === "unavailable" && <p>상품 정보를 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>}
+                    {side.detail && side.detail.offers.length === 0 && <p>공개된 판매 옵션이 없어요.</p>}
+                    {side.detail && !side.offer && side.detail.offers.length > 0 && <p>비교할 판매 옵션을 선택해 주세요.</p>}
+                </fieldset>
+            ))}
+        </div>
+        <button type="submit">비교하기</button>
+    </form>
+
+    {rows && left.detail && right.detail && (
+        <>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="상품 비교표">
+                <table>
+                    <caption>판매 구성 비교</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">비교 항목</th>
+                            {[left.detail.product, right.detail.product].map((product) => (
+                                <th scope="col">
+                                    <a href={`/products/${encodeURIComponent(product.id)}`}>{product.name}</a>
+                                    <small>{product.species === "cat" ? "고양이용" : "강아지용"} 건식사료</small>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((row) => (
+                            <tr>
+                                <th scope="row">{row.label}</th>
+                                {row.cells.map((cell) => <td>{cell.display}</td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <section aria-labelledby="recommendations">
+                <h2 id="recommendations">조건별 추천</h2>
+                {rows.map((row) => (
+                    <section class="recommendation" aria-labelledby={`condition-${row.key}`}>
+                        <h3 id={`condition-${row.key}`}>{row.condition}</h3>
+                        <p><strong>{row.judgment}</strong></p>
+                        <ul>
+                            {row.cells.map((cell, index) => (
+                                <li>
+                                    {sides[index].detail?.product.name} · {cell.value === undefined ? cell.missing : cell.display}
+                                    {cell.evidence.map((evidence) => <ProductEvidence evidence={evidence} />)}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </section>
+        </>
+    )}
+</Base>
+
+<style>
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1rem; }
+    fieldset { min-width: 0; border: 1px solid #d8dfdf; border-radius: .5rem; }
+    label { display: block; }
+    input, select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: .45rem;
+        border: 1px solid #889c97;
+        border-radius: .25rem;
+        margin-bottom: .5rem;
+        font: inherit;
+    }
+    button {
+        margin-top: .85rem;
+        padding: .45rem .9rem;
+        border: 0;
+        border-radius: .35rem;
+        background: #14594d;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; margin-block: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    caption { font-weight: 700; text-align: left; margin-bottom: .65rem; }
+    th, td { padding: .6rem; vertical-align: top; border-bottom: 1px solid #d8dfdf; }
+    thead th { background: #edf4f1; }
+    thead small { display: block; font-weight: normal; }
+    .recommendation { margin-block: 1rem; padding: 1rem; border: 1px solid #d8dfdf; border-radius: .5rem; }
+    .recommendation h3, .recommendation p { margin-block: 0 .4rem; }
+    ul { margin-block: 0; padding-inline-start: 1.2rem; }
+    li + li { margin-top: .4rem; }
+</style>
