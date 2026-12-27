@@ -1,0 +1,28 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import ProductOffer from "../../components/ProductOffer.astro";
+import { getPublicProduct } from "../../lib/public-products";
+
+const settings: { PRODUCT_API_ORIGIN?: string; PRODUCT_PURCHASE_URL?: string } = env;
+const id = Astro.params.productId;
+const result = id ? await getPublicProduct(id, settings.PRODUCT_API_ORIGIN) : { kind: "not-found" } as const;
+Astro.response.headers.set("Cache-Control", "no-store");
+if (result.kind !== "found") Astro.response.status = result.kind === "not-found" ? 404 : 503;
+
+const title = result.kind === "found"
+    ? result.detail.product.name
+    : result.kind === "not-found" ? "상품 정보를 찾을 수 없어요" : "상품 정보를 불러오지 못했어요";
+---
+
+<Base title={title} example={false}>
+    <h1>{title}</h1>
+    {result.kind === "found" ? (
+        <>
+            <p>{result.detail.product.species === "cat" ? "고양이용" : "강아지용"} 건식사료</p>
+            {result.detail.offers.map((offer) => <ProductOffer offer={offer} purchaseEndpoint={settings.PRODUCT_PURCHASE_URL} />)}
+        </>
+    ) : (
+        <p>{result.kind === "not-found" ? "현재 공개된 상품 정보를 확인할 수 없어요." : "잠시 뒤 다시 확인해 주세요."}</p>
+    )}
+</Base>

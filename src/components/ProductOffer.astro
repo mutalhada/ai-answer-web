@@ -1,0 +1,95 @@
+---
+import { purchaseDestination, type PublicOffer } from "../lib/public-products";
+
+interface Props {
+    offer: PublicOffer;
+    purchaseEndpoint?: string;
+}
+const { offer, purchaseEndpoint } = Astro.props;
+const weight = offer.bagWeight && `${offer.bagWeight.value}${offer.bagWeight.unit}`;
+const count = offer.bagCount && `${offer.bagCount}봉`;
+const title = weight && count ? `${weight} × ${count}` : weight ?? "판매 옵션";
+const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "UTC" });
+const fields = [
+    { label: "한 봉지 무게", value: weight, evidence: weight ? offer.evidence.bagWeight : undefined },
+    { label: "판매 수량", value: count, evidence: count ? offer.evidence.bagCount : undefined },
+];
+const purchaseUrl = purchaseDestination(offer, purchaseEndpoint);
+const suspensionMessages: Record<string, string> = {
+    option_mismatch: "판매처에서 선택된 옵션이 달라 현재 이 구성의 구매 링크를 제공하지 않아요.",
+    option_unverified: "판매처에서 선택된 봉지 수를 확인 중이에요.",
+};
+const reason = offer.purchase?.status === "suspended" ? offer.purchase.reason : undefined;
+const purchaseNotice = !offer.purchase
+    ? "현재 구매 링크 상태를 확인할 수 없어요."
+    : (reason && Object.hasOwn(suspensionMessages, reason) ? suspensionMessages[reason] : "현재 이 옵션의 구매 링크를 이용할 수 없어요.");
+---
+
+<section class="offer" aria-label={`${offer.sellerName} 판매 옵션`}>
+    <h2>{title}</h2>
+    <p class="seller">판매처 · {offer.sellerName}</p>
+    <dl>
+        {fields.map((field) => (
+            <div class="spec">
+                <dt>{field.label}</dt>
+                <dd>
+                    <strong>{field.value ?? "미확인"}</strong>
+                    {field.evidence && (
+                        <small>
+                            {field.evidence.url
+                                ? <a href={field.evidence.url}>{field.evidence.sourceLabel}</a>
+                                : <span>{field.evidence.sourceLabel}</span>}
+                            {" · "}
+                            <time datetime={field.evidence.checkedOn}>{dateFormat.format(new Date(field.evidence.checkedOn))}</time>
+                            {" 확인"}
+                        </small>
+                    )}
+                </dd>
+            </div>
+        ))}
+        {weight && count && offer.totalWeight && (
+            <div class="spec">
+                <dt>묶음 총중량</dt>
+                <dd>
+                    <strong>{offer.totalWeight.value}{offer.totalWeight.unit}</strong>
+                    <small>{`한 봉지 ${weight} × ${count}으로 계산`}</small>
+                </dd>
+            </div>
+        )}
+    </dl>
+    <div class="purchase">
+        {purchaseUrl ? (
+            <>
+                <p>제휴 안내 · 이 링크를 통해 구매가 이루어지면 펫.닷컴이 제휴 수수료를 받을 수 있어요.</p>
+                <a class="purchase-button" href={purchaseUrl} rel="sponsored">{offer.sellerName}에서 {title} 구매하기</a>
+            </>
+        ) : <p>{purchaseNotice}</p>}
+    </div>
+</section>
+
+<style>
+    .offer {
+        margin-block: 1.5rem;
+        padding: clamp(1rem, 4vw, 1.5rem);
+        border: 1px solid #d8dfdf;
+        border-radius: .75rem;
+    }
+    h2, .seller, .purchase p { margin: 0; }
+    .seller, small, .purchase p { color: #415653; }
+    dl { margin-block: 1rem; }
+    .spec { border-top: 1px solid #e4e9e7; padding-block: .65rem; }
+    dd { margin: 0; }
+    small { display: block; }
+    small a { color: #14594d; }
+    .purchase-button {
+        display: inline-block;
+        margin-top: .6rem;
+        padding: .55rem .9rem;
+        background: #14594d;
+        color: white;
+        border-radius: .4rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .purchase-button:hover { text-decoration: underline; }
+</style>
