@@ -1,6 +1,7 @@
 ---
 import { env } from "cloudflare:workers";
 import Base from "../../layouts/Base.astro";
+import { recordProductMetric } from "../../lib/product-metrics";
 
 const settings: { PRODUCT_API_ORIGIN?: string } = env;
 const offerId = Astro.params.offerId;
@@ -23,6 +24,7 @@ if (offerId && offerId !== "." && offerId !== "..") {
             if (location && /^https:\/\/[^/?#]/i.test(location) && !/[^\x21-\x7e]|\\/.test(location)) {
                 const destination = new URL(location);
                 if (!destination.username && !destination.password) {
+                    recordProductMetric(Astro.request, { kind: "purchase_click", offerId, outcome: "redirect_sent" });
                     return new Response(null, { status: 302, headers: { ...headers, Location: location } });
                 }
             }
@@ -30,6 +32,7 @@ if (offerId && offerId !== "." && offerId !== "..") {
     } catch {
         // Keep the purchase unavailable when the API or destination cannot be validated.
     }
+    recordProductMetric(Astro.request, { kind: "purchase_click", offerId, outcome: status === 404 ? "suspended" : "error" });
 }
 
 Astro.response.status = status;

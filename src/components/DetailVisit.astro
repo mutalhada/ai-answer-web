@@ -1,0 +1,23 @@
+---
+interface Props {
+    source?: string;
+}
+const { source } = Astro.props;
+const endpoint = "/metrics/detail-visit" + (source ? "?source=" + source : "");
+---
+
+<script is:inline define:vars={{ endpoint }}>
+    let sent = false;
+    function recordVisit() {
+        if (sent || document.visibilityState !== "visible" || document.prerendering) return;
+        sent = true;
+        if (!navigator.sendBeacon(endpoint)) {
+            fetch(endpoint, { method: "POST", keepalive: true }).catch(() => {});
+        }
+    }
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) sent = false;
+        recordVisit();
+    });
+    document.addEventListener("visibilitychange", recordVisit);
+</script>
