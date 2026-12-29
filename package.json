@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "cf build",
     "deploy": "cf deploy --prebuilt",
     "preview": "astro preview",
     "astro": "astro"
