@@ -3,6 +3,8 @@ import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 
+const site = "https://xn--te8b.xn--mk1bu44c/";
+
 export default defineConfig({
   output: "server", // 또는 'hybrid' (SSR 환경인 경우)
   adapter: cloudflare({
@@ -13,7 +15,6 @@ export default defineConfig({
       // runtime: "passthrough",  ⚠ 무료 플랜에서 이미지 깨짐을 방지하는 마법의 옵션
     }
   }),
-  // 사이트 설정 (배포 시 도메인 주소 등)
-  // site: "https://xn--555b57q.xn--mk1bu44c",
-  integrations: [sitemap()]
+  site,
+  integrations: [sitemap({ filter: (page) => page === site })]
 });
